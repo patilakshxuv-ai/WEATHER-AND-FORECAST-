@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Weather Tracker | Current Weather & 7-Day Forecast</title><meta name="description" content="Track live weather conditions and a seven-day forecast for cities around the world."><meta name="robots" content="index,follow"><link rel="icon" href="/assets/app-icon.png"><link rel="stylesheet" href="/style.css"></head><body>
+<header><div class="container nav"><a class="brand" href="/"><img src="/assets/app-icon.png" alt="Weather and Rain Forecast icon"><span>Weather & Rain Forecast</span></a>
+<nav class="links"><a href="/">Home</a><a href="/live-weather.html">Live Weather</a><a href="/rain-radar.html">Rain & Radar</a><a href="/weather-guides.html">Guides</a><a href="/faq.html">FAQ</a><a href="/contact.html">Contact</a></nav></div></header>
+<main><div class="container"><article class="prose"><h1>Live Weather Tracking</h1><p>Use the tool below to check current weather and a seven-day forecast for a city or place. The data is fetched when you request it.</p>
+<div class="tool"><div class="tool-grid"><input id="city" class="input" placeholder="City or place"><button class="btn" onclick="getWeather()">Track weather</button></div><div id="weatherOutput"></div></div>
+<h2>How live tracking works</h2><p>The browser first converts the place name into coordinates and then requests forecast data for those coordinates. This makes the tool useful for quick checks without requiring an account.</p>
+<h2>Weather data limitations</h2><p>Forecasts are model-based estimates and can change as new observations become available. For severe weather, follow official local authorities and emergency services.</p>
+</article><script>
+async function getWeather(){
+ const q=document.getElementById('city').value.trim();
+ const out=document.getElementById('weatherOutput');
+ if(!q){out.innerHTML='<p class="muted">Enter a city or place.</p>';return}
+ out.innerHTML='<p>Loading live weather…</p>';
+ try{
+  const g=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=en&format=json').then(r=>r.json());
+  if(!g.results?.length) throw new Error('Location not found');
+  const p=g.results[0];
+  const w=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude+'&longitude='+p.longitude+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,rain_sum&timezone=auto&forecast_days=7').then(r=>r.json());
+  const c=w.current,d=w.daily;
+  out.innerHTML='<div class="notice"><strong>'+p.name+(p.country?', '+p.country:'')+'</strong><br>Updated: '+new Date().toLocaleString()+'</div>'+
+   '<div class="weather-result">'+
+   '<div class="metric"><span>Temperature</span><strong>'+Math.round(c.temperature_2m)+'°C</strong><small>Feels '+Math.round(c.apparent_temperature)+'°C</small></div>'+
+   '<div class="metric"><span>Humidity</span><strong>'+c.relative_humidity_2m+'%</strong></div>'+
+   '<div class="metric"><span>Rain</span><strong>'+c.rain+' mm</strong></div>'+
+   '<div class="metric"><span>Wind</span><strong>'+Math.round(c.wind_speed_10m)+' km/h</strong></div></div>'+
+   '<h3>7-day outlook</h3><div class="article-list">'+d.time.map((day,i)=>'<div class="card"><strong>'+new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+'</strong><p>'+Math.round(d.temperature_2m_min[i])+'°C – '+Math.round(d.temperature_2m_max[i])+'°C</p><p>Rain probability: '+(d.precipitation_probability_max[i]??0)+'%</p><p>Rain: '+(d.rain_sum[i]??0)+' mm</p></div>').join('')+'</div>'+
+   '<p class="small muted">Weather data provided through Open-Meteo. Forecast values can change and should not be used as the sole basis for emergency decisions.</p>';
+ }catch(e){out.innerHTML='<p class="notice">Unable to load weather right now. Please check the location and try again.</p>'}
+}
+</script></div></main>
+<footer><div class="container footer-grid"><div><strong>Weather & Rain Forecast</strong><p class="small">Weather tools, practical guides and forecast information.</p></div><div><strong>Explore</strong><a href="/live-weather.html">Live Weather</a><a href="/weather-guides.html">Weather Guides</a><a href="/sitemap.html">Sitemap</a></div><div><strong>Legal</strong><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms</a><a href="/cookie-policy.html">Cookies</a><a href="/data-rights.html">Data Rights</a><a href="/grievance.html">Grievance</a></div></div><div class="container small" style="margin-top:25px">© 2026 Weather & Rain Forecast.</div></footer></body></html>
