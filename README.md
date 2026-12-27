@@ -11,7 +11,7 @@
 ## Before publishing
 Replace YOUR-VERCEL-DOMAIN in canonical/sitemap/robots files with the production domain.
 Add your actual support/grievance contact information.
-After AdSense approval, replace the placeholder ads.txt record with the publisher record Google gives you and install the exact AdSense code Google provides.
+The AdSense publisher loader is installed site-wide and `ads.txt` contains publisher ID `pub-7950440884088062`. In AdSense, enable Auto ads and complete the site's review. Configure a Google-certified consent management platform (CMP) for visitors in the EEA, UK and Switzerland before serving ads there. Review privacy and cookie disclosures against the final settings and applicable law.
 
 ## Important
-No website can be guaranteed AdSense-approved. Google evaluates the live site, original content, navigation, policies, traffic and overall compliance.
+AdSense activation and approval are controlled by Google and cannot be guaranteed. Google evaluates the live site, original content, navigation, policies, traffic and overall compliance.
